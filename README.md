@@ -12,6 +12,7 @@ The component source is not stored in this repository. `tx_ultimate_local.yaml` 
 | --- | --- |
 | `tx_ultimate_local.yaml` | Shared ESPHome package: board, UART, `tx_ultimate_touch`, relays, LEDs, audio, events, and touch scripts. |
 | `bedroom-switch-example.yaml` | Example device configuration for Home Assistant. It sets device substitutions and includes the shared package. |
+| `LICENSE` | GNU General Public License v3.0. |
 
 ## Buttons and relays
 
@@ -121,7 +122,16 @@ The shared package also defines defaults the example does not override, includin
 
 ## Shared package defaults the example inherits
 
-`tx_ultimate_local.yaml` sets project metadata `smarthomeyourself.tx_ultimate` version `1.0`, debug logging, captive portal, and SNTP time in addition to Home Assistant time.
+`tx_ultimate_local.yaml` sets ESPHome project metadata `fuzzy01.tx_ultimate` version `1.0`:
+
+```yaml
+esphome:
+  project:
+    name: fuzzy01.tx_ultimate
+    version: "1.0"
+```
+
+It also sets debug logging, captive portal, and SNTP time in addition to Home Assistant time.
 
 Entities and hardware blocks defined there include:
 
@@ -132,3 +142,7 @@ Entities and hardware blocks defined there include:
 - Event entities `Button 1`, `Button 2`, `Button 3`, and `Button All`
 
 On boot, the package runs `refresh_led_default`. Touch automations then apply the configured LED colors, brightness, and effects for press, long press, multi-touch, and swipes.
+
+## License
+
+This repository is licensed under the GNU General Public License v3.0. See `LICENSE`.
