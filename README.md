@@ -1,6 +1,8 @@
-# TX Ultimate for ESPHome
+# Sonoff TX Ultimate for ESPHome
 
-This repository is a custom [ESPHome](https://esphome.io/) component setup for Home Assistant. It uses the ESPHome component `tx_ultimate_touch` so a device can report touch gestures to Home Assistant through the native API.
+This is a custom [ESPHome](https://esphome.io/) component for Sonoff TX Ultimate switches. The main feature is that the buttons are disconnected from relays `L1`, `L2`, and `L3`, so the switch can be used with smart bulbs and lights.
+
+Touch input is handled by the ESPHome component `tx_ultimate_touch`. Button presses are exposed as Home Assistant event entities. Relays `L1`, `L2`, and `L3` are separate GPIO switches. The shared package never turns those relay switches on or off from a touch action, so Home Assistant can use the button events for smart bulbs and lights while the relays stay independently controllable.
 
 The component source is not stored in this repository. `tx_ultimate_local.yaml` loads `tx_ultimate_touch` as an ESPHome external component. A device config then includes that file as a package.
 
@@ -10,6 +12,19 @@ The component source is not stored in this repository. `tx_ultimate_local.yaml` 
 | --- | --- |
 | `tx_ultimate_local.yaml` | Shared ESPHome package: board, UART, `tx_ultimate_touch`, relays, LEDs, audio, events, and touch scripts. |
 | `bedroom-switch-example.yaml` | Example device configuration for Home Assistant. It sets device substitutions and includes the shared package. |
+
+## Buttons and relays
+
+In `tx_ultimate_local.yaml`, the relays are GPIO switches named `L1`, `L2`, and `L3` (`relay_1`, `relay_2`, `relay_3`). Each uses `restore_mode: RESTORE_DEFAULT_OFF`. No touch automation in this file calls those switches.
+
+Buttons are exposed separately as template event entities:
+
+- `Button 1`, `Button 2`, and `Button 3`: `short_release`, `long_release`
+- `Button All`: `multi_touch_release`, `swipe_left`, `swipe_right`
+
+On short or long release, `handle_release` triggers a button event from `relay_count` and `touch.x`. It does not switch `L1`, `L2`, or `L3`. Home Assistant can react to those events, including for smart bulbs and lights, without the YAML tying each button to a relay.
+
+Button LED indicators are also separate: template switches `LEDS Button 1`, `LEDS Button 2`, and `LEDS Button 3` only refresh the LED scripts.
 
 ## What `tx_ultimate_touch` does in this setup
 
@@ -30,10 +45,7 @@ It reads the UART bus `my_uart` (115200 baud, 8 data bits, 1 stop bit, no parity
 - `on_swipe_right`
 - `on_full_touch_release`
 
-Those automations drive LED feedback, a short vibration pulse, and Home Assistant event entities:
-
-- `Button 1`, `Button 2`, and `Button 3`: `short_release`, `long_release`
-- `Button All`: `multi_touch_release`, `swipe_left`, `swipe_right`
+Those automations drive LED feedback, a short vibration pulse, and the button event entities listed above.
 
 On short or long release, the `handle_release` script chooses the button event from `relay_count` and `touch.x`:
 
@@ -41,7 +53,7 @@ On short or long release, the `handle_release` script chooses the button event f
 - `relay_count` `2`: `touch.x <= 5` is `Button 1`, otherwise `Button 2`
 - `relay_count` `3`: `touch.x <= 3` is `Button 1`, `touch.x <= 7` is `Button 2`, otherwise `Button 3`
 
-The example sets `relay_count` to `"2"`. The shared package defaults to the same value.
+The example sets `relay_count` to `"2"`. The shared package defaults to the same value. `relay_count` selects how many button events the release mapping uses; it does not attach those buttons to the relay switches.
 
 ## Add the component in ESPHome
 
@@ -117,6 +129,7 @@ Entities and hardware blocks defined there include:
 - A 28-LED WS2811 `NeoPixel Light` plus partitions for button LEDs, top LEDs, and the nightlight group
 - I2S audio and media player `${friendly_name} Player`
 - UART `my_uart`, used by `tx_ultimate_touch`
+- Event entities `Button 1`, `Button 2`, `Button 3`, and `Button All`
 
 On boot, the package runs `refresh_led_default`. Touch automations then apply the configured LED colors, brightness, and effects for press, long press, multi-touch, and swipes.
 
