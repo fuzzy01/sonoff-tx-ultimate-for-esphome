@@ -132,7 +132,3 @@ Entities and hardware blocks defined there include:
 - Event entities `Button 1`, `Button 2`, `Button 3`, and `Button All`
 
 On boot, the package runs `refresh_led_default`. Touch automations then apply the configured LED colors, brightness, and effects for press, long press, multi-touch, and swipes.
-
-## What these files do not document
-
-This repository does not contain the `tx_ultimate_touch` source, a secrets file, a license, or a flashing guide. The YAML files do not describe wiring, or any `tx_ultimate_touch` options beyond `id`, `uart`, and the automations listed above. Replace the example placeholders (`xxxx`) before compiling.
