@@ -46,7 +46,7 @@ It reads the UART bus `my_uart` (115200 baud, 8 data bits, 1 stop bit, no parity
 - `on_swipe_right`
 - `on_full_touch_release`
 
-Those automations drive LED feedback, a short vibration pulse, and the button event entities listed above.
+`on_press` runs `led_on_touch` and a log line. `on_release` runs `handle_release` and a short vibration pulse. `on_long_touch_release`, `on_swipe_left`, `on_swipe_right`, and `on_full_touch_release` run LED feedback, a short vibration pulse, and the button event entities listed above.
 
 On short or long release, the `handle_release` script chooses the button event from `relay_count` and `touch.x`:
 
